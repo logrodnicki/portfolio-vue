@@ -5,12 +5,14 @@
     </template>
 
     <div class="content">
-      <JobPositionRow
-        v-for="(jobPosition, index) in experience"
-        :key="jobPosition.name"
-        :job-position="jobPosition"
-        :index="index"
-      />
+      <div class="rows">
+        <JobPositionRow
+          v-for="(jobPosition, index) in experience"
+          :key="jobPosition.name"
+          :job-position="jobPosition"
+          :index="index"
+        />
+      </div>
     </div>
 
     <div class="content-mobile">
@@ -55,6 +57,12 @@ import Page from '~/components/common/Page.vue';
   @media (min-width: $breakpoint-small-device) {
     display: flex;
   }
+}
+
+.rows {
+  background-color: rgba($cl-custom-6, 0.3);
+  padding: 32px;
+  border-radius: 16px;
 }
 
 .content-mobile {

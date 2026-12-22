@@ -5,13 +5,13 @@
       <slot />
     </div>
 
-    <ExperienceBackground />
+    <PageBackground />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { HEADER_HEIGHT_IN_PX } from '~/helpers/commonHelpers';
-import ExperienceBackground from '~/components/backgrounds/experience/ExperienceBackground.vue';
+import PageBackground from '~/components/backgrounds/PageBackground.vue';
 
 const headerHeight = `${HEADER_HEIGHT_IN_PX}px`;
 </script>
@@ -33,5 +33,6 @@ const headerHeight = `${HEADER_HEIGHT_IN_PX}px`;
 .page-content {
   position: absolute;
   z-index: 2;
+  width: calc(100% - 64px);
 }
 </style>

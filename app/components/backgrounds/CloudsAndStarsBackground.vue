@@ -1,32 +1,35 @@
 <template>
-  <template>
-    <TresOrthographicCamera
-      :args="[-d * aspect, d * aspect, d, -d, 1, 1000]"
-      :position="[0, 0, 5]"
-    />
-    <TresHemisphereLight :sky-color="'white'" :intensity="1" />
+  <TresOrthographicCamera :args="[-d * aspect, d * aspect, d, -d, 1, 1000]" :position="[0, 0, 5]" />
+  <TresHemisphereLight :sky-color="'white'" :intensity="1" />
 
-    <TresMesh>
-      <TresPlaneGeometry :args="[2 * aspect, 2]" />
-      <TresShaderMaterial
-        :uniforms="shadersUniforms"
-        :vertex-shader="vertexShader"
-        :fragment-shader="fragmentShader"
-      />
-    </TresMesh>
-  </template>
+  <TresMesh>
+    <TresPlaneGeometry :args="[2 * aspect, 2]" />
+    <TresShaderMaterial
+      :uniforms="shadersUniforms"
+      :vertex-shader="vertexShader"
+      :fragment-shader="fragmentShader"
+    />
+  </TresMesh>
 </template>
 
 <script setup lang="ts">
-interface Props {
-  time: number;
-}
+import { useLoop } from '@tresjs/core';
 
-const props = defineProps<Props>();
+const { onBeforeRender } = useLoop();
 
-const time = computed(() => props.time);
+const shadersUniforms = {
+  uTime: { value: 1.0 },
+  uTimeCloud: { value: 1.0 },
+  uRes: { value: [window.innerWidth, window.innerHeight] },
+};
 
-const aspect = window.innerWidth / window.innerHeight;
+onBeforeRender(({ elapsed }) => {
+  shadersUniforms.uTime.value = elapsed / 4.0;
+  shadersUniforms.uTimeCloud.value = elapsed / 15.0;
+});
+
+const aspect = computed(() => window.innerWidth / window.innerHeight);
+
 const d = 1;
 
 const vertexShader = `
@@ -67,7 +70,7 @@ float noise(float p) {
   return mix(hash(i), hash(i + 1.0), f);
 }
 
-float fbm(float x, float octaves){
+float fbm(float x, float octaves) {
   float val = 0.0;
   float amp = 0.5;
   float freq = 1.0;
@@ -81,6 +84,19 @@ float fbm(float x, float octaves){
   }
 
   return val;
+}
+
+float stars(vec2 uv, float density) {
+  vec2 starId = floor(uv * density);
+  vec2 starUv = fract(uv * density);
+  float rnd = random(starId);
+  float offset = length(starUv - vec2(hash2(starId + 100.0), hash2(starId + 200.0)));
+  float starBrightness = step(0.98, rnd);
+  float starSize = 0.025 + rnd * 0.045;
+  float sinStar = 0.5 + 0.5 * sin(uTime * (1.0 + rnd * 10.0) + rnd * 3.0);
+  float star = starBrightness * smoothstep(starSize, 0.0, offset) * sinStar;
+
+  return star;
 }
 
 void main() {
@@ -159,22 +175,12 @@ void main() {
   starMask *= (1.0 - mask);
 
   // stars
-  float rnd = random(uv * 10.0);
-  float dotAlpha = step(0.999, rnd);
-  float sinStars = 0.5 + 0.5 * sin(uTime * 5.0 * 6.28 * uv.x);
-  float starBrightness = 1.0;
-
-  c += vec3(dotAlpha) * starMask * sinStars * starBrightness;
+  float stars = stars(uv * vec2(aspect, 1.0), 50.0)
+    + stars(uv * vec2(aspect, 1.0), 115.0) * 0.7
+    + stars(uv * vec2(aspect, 1.0), 150.0) * 0.5;
+  c += vec3(0.9, 0.8, 1.0) * stars * starMask;
 
   gl_FragColor = vec4(c, 1.0);
 }
 `;
-
-const shadersUniforms = computed(() => {
-  return {
-    uTime: { value: time.value },
-    uTimeCloud: { value: 1.0 },
-    uRes: { value: [window.innerWidth, window.innerHeight] },
-  };
-});
 </script>
