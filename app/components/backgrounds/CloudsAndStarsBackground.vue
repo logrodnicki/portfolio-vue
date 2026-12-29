@@ -86,14 +86,14 @@ float fbm(float x, float octaves) {
   return val;
 }
 
-float stars(vec2 uv, float density) {
+float stars(vec2 uv, float density, float xOffset, float sinOffset) {
   vec2 starId = floor(uv * density);
   vec2 starUv = fract(uv * density);
   float rnd = random(starId);
   float offset = length(starUv - vec2(hash2(starId + 100.0), hash2(starId + 200.0)));
-  float starBrightness = step(0.98, rnd);
+  float sinStar = 0.5 + 0.5 * sin(uTime * xOffset) * sinOffset;
+  float starBrightness = step(0.975, rnd);
   float starSize = 0.025 + rnd * 0.045;
-  float sinStar = 0.5 + 0.5 * sin(uTime * (1.0 + rnd * 10.0) + rnd * 3.0);
   float star = starBrightness * smoothstep(starSize, 0.0, offset) * sinStar;
 
   return star;
@@ -175,9 +175,9 @@ void main() {
   starMask *= (1.0 - mask);
 
   // stars
-  float stars = stars(uv * vec2(aspect, 1.0), 50.0)
-    + stars(uv * vec2(aspect, 1.0), 115.0) * 0.7
-    + stars(uv * vec2(aspect, 1.0), 150.0) * 0.5;
+  float stars = stars(uv * vec2(aspect, 1.0), 50.0, 8.0, 1.0)
+    + stars(uv * vec2(aspect, 1.0), 115.0, 10.5, 1.5) * 0.7
+    + stars(uv * vec2(aspect, 1.0), 150.0, 12.0, 0.4) * 0.4;
   c += vec3(0.9, 0.8, 1.0) * stars * starMask;
 
   gl_FragColor = vec4(c, 1.0);
